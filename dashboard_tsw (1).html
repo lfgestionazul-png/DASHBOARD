@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>T&S Web — Dashboard Integral</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#0d0f14;--bg2:#13161d;--bg3:#1a1e28;
+  --br:rgba(255,255,255,.07);--br2:rgba(255,255,255,.13);
+  --tx:#e8eaf0;--mu:#7a8099;
+  --green:#34d399;--yellow:#f5c842;--red:#f87171;--blue:#3d8bff;
+  --pink:#f472b6;--orange:#ff6b35;--teal:#2dd4bf;
+  --fh:'Syne',sans-serif;--fm:'DM Mono',monospace
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--fm);min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--br2);padding:13px 26px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;gap:10px;flex-wrap:wrap}
+.logo{font-family:var(--fh);font-weight:800;font-size:17px;letter-spacing:-.5px}.logo span{color:var(--orange)}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:10px;color:var(--mu);border:1px solid var(--br2);padding:3px 10px;border-radius:20px;white-space:nowrap}
+.badge.live{border-color:rgba(52,211,153,.4);color:var(--green);background:rgba(52,211,153,.07)}
+.badge.demo{border-color:rgba(245,200,66,.4);color:var(--yellow);background:rgba(245,200,66,.07)}
+#upd{font-size:10px;color:var(--mu)}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tb{background:none;border:1px solid var(--br);color:var(--mu);font-family:var(--fm);font-size:10px;padding:4px 11px;border-radius:20px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.tb.on,.tb:hover{background:rgba(52,211,153,.1);border-color:var(--green);color:var(--green)}
+.tb.y.on,.tb.y:hover{background:rgba(245,200,66,.1);border-color:var(--yellow);color:var(--yellow)}
+.tb.p.on,.tb.p:hover{background:rgba(244,114,182,.1);border-color:var(--pink);color:var(--pink)}
+.tb.b.on,.tb.b:hover{background:rgba(61,139,255,.1);border-color:var(--blue);color:var(--blue)}
+.tb.o.on,.tb.o:hover{background:rgba(255,107,53,.1);border-color:var(--orange);color:var(--orange)}
+.tb.t.on,.tb.t:hover{background:rgba(45,212,191,.1);border-color:var(--teal);color:var(--teal)}
+
+/* LAYOUT */
+.main{padding:18px 26px;max-width:1480px;margin:0 auto}
+.sl{font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--mu);margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.sl::after{content:'';flex:1;height:1px;background:var(--br)}
+
+/* KPI */
+.kg8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:15px}
+.kg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:15px}
+.kg6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:15px}
+.kpi{background:var(--bg2);border:1px solid var(--br);border-radius:10px;padding:11px 13px;position:relative;overflow:hidden;animation:fu .38s ease both}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi.g::before{background:var(--green)}.kpi.y::before{background:var(--yellow)}.kpi.r::before{background:var(--red)}.kpi.b::before{background:var(--blue)}.kpi.p::before{background:var(--pink)}.kpi.o::before{background:var(--orange)}.kpi.t::before{background:var(--teal)}
+.kl{font-size:10px;color:var(--mu);margin-bottom:3px;line-height:1.3}
+.kv{font-family:var(--fh);font-weight:700;font-size:20px;line-height:1;margin-bottom:2px}
+.kv.g{color:var(--green)}.kv.y{color:var(--yellow)}.kv.r{color:var(--red)}.kv.b{color:var(--blue)}.kv.p{color:var(--pink)}.kv.o{color:var(--orange)}.kv.t{color:var(--teal)}
+.ks{font-size:10px;color:var(--mu)}
+.delta{font-size:10px;font-weight:500;padding:1px 5px;border-radius:4px;display:inline-block;margin-top:2px}
+.delta.up{background:rgba(52,211,153,.15);color:var(--green)}
+.delta.dn{background:rgba(248,113,113,.15);color:var(--red)}
+
+/* CARDS */
+.cr2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.cr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin-bottom:13px}
+.cr4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:13px;margin-bottom:13px}
+.cr21{display:grid;grid-template-columns:2fr 1fr;gap:13px;margin-bottom:13px}
+.card{background:var(--bg2);border:1px solid var(--br);border-radius:12px;padding:15px 17px;animation:fu .36s ease both}
+.ct{font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+
+/* ALERTS */
+.ab{border-radius:10px;padding:9px 13px;margin-bottom:14px;font-size:11px;display:flex;align-items:flex-start;gap:8px;line-height:1.55}
+.ab.r{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.28);color:#fca5a5}
+.ab.g{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.28);color:#a7f3d0}
+.ab.y{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.28);color:#fde68a}
+.ab.p{background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.28);color:#fbcfe8}
+.ab.o{background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.28);color:#ffb49a}
+.ai{flex-shrink:0;font-size:14px;margin-top:1px}
+
+/* BARS */
+.bi{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px}
+.bn{flex:0 0 160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.bt{flex:1;background:rgba(255,255,255,.05);border-radius:2px;height:6px;overflow:hidden}
+.bf{height:100%;border-radius:2px}
+.bv{flex:0 0 54px;text-align:right;color:var(--mu);font-size:10px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:4px 6px;color:var(--mu);border-bottom:1px solid var(--br);font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.04)}
+tr:last-child td{border-bottom:none}
+td.r{text-align:right;color:var(--mu)}
+td.g{color:var(--green)} td.y{color:var(--yellow)} td.r2{color:var(--red)} td.b{color:var(--blue)} td.p{color:var(--pink)} td.o{color:var(--orange)} td.t{color:var(--teal)}
+td.tot{font-weight:500;color:var(--tx)}
+
+/* LOADING */
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;gap:16px}
+.spinner{width:36px;height:36px;border:3px solid var(--br2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:var(--mu);font-size:12px;text-align:center;max-width:340px;line-height:1.6}
+#app{display:none}
+.view{display:none}.view.on{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.kpi:nth-child(1){animation-delay:.02s}.kpi:nth-child(2){animation-delay:.04s}.kpi:nth-child(3){animation-delay:.06s}.kpi:nth-child(4){animation-delay:.08s}.kpi:nth-child(5){animation-delay:.10s}.kpi:nth-child(6){animation-delay:.12s}.kpi:nth-child(7){animation-delay:.14s}.kpi:nth-child(8){animation-delay:.16s}
+footer{text-align:center;padding:13px;color:var(--mu);font-size:10px;border-top:1px solid var(--br);margin-top:4px}
+@media(max-width:1040px){.kg8,.kg6,.kg4{grid-template-columns:repeat(4,1fr)}.cr2,.cr3,.cr4,.cr21{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">T<span>&</span>S Web</div>
+  <div class="hdr-right">
+    <span class="badge">Entre Ríos</span>
+    <span class="badge" id="status-badge">● Cargando…</span>
+    <span id="upd"></span>
+  </div>
+  <div class="tabs" id="nav" style="display:none">
+    <button class="tb on"  onclick="sv('ov',this)">General</button>
+    <button class="tb t"   onclick="sv('st',this)">Estadísticas</button>
+    <button class="tb g"   onclick="sv('vt',this)">Ventas bonos</button>
+    <button class="tb p"   onclick="sv('nc',this)">Notas de crédito</button>
+    <button class="tb b"   onclick="sv('dv',this)">Devoluciones</button>
+    <button class="tb o"   onclick="sv('aj',this)">Ajustes</button>
+    <button class="tb y"   onclick="sv('ci',this)">Consumo interno</button>
+    <button class="tb t"   onclick="sv('cp',this)">Compras</button>
+    <button class="tb"     onclick="sv('co',this)">Comparativa</button>
+  </div>
+</header>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p id="loading-msg">Conectando con Google Sheets…</p>
+</div>
+
+<div id="app">
+<main class="main">
+
+<!-- ════════ GENERAL ════════ -->
+<div class="view on" id="v-ov">
+  <div class="sl">Resumen ejecutivo — <span id="periodo"></span></div>
+  <div class="kg8" id="ov-kpis"></div>
+  <div id="ov-alert"></div>
+  <div class="cr21">
+    <div class="card"><div class="ct">Valor mensual — todos los reportes ($)</div><div style="position:relative;height:220px"><canvas id="ov-main"></canvas></div></div>
+    <div class="card"><div class="ct">Distribución del período</div><div style="position:relative;height:220px"><canvas id="ov-dona"></canvas></div></div>
+  </div>
+  <div class="cr4">
+    <div class="card"><div class="ct">Top fab. ventas</div><div id="ov-fvt"></div></div>
+    <div class="card"><div class="ct">Top fab. NC</div><div id="ov-fnc"></div></div>
+    <div class="card"><div class="ct">Top fab. devoluciones</div><div id="ov-fdv"></div></div>
+    <div class="card"><div class="ct">Top fab. ajustes</div><div id="ov-faj"></div></div>
+  </div>
+</div>
+
+<!-- ════════ ESTADÍSTICAS ════════ -->
+<div class="view" id="v-st">
+  <div class="sl">Estadística general de ventas (todos los canales) — <span id="st-periodo"></span></div>
+  <div class="kg6" id="st-kpis"></div>
+  <div id="st-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Venta neta mensual</div><div style="position:relative;height:205px"><canvas id="st-neto"></canvas></div></div>
+    <div class="card"><div class="ct">Tickets y unidades por mes</div><div style="position:relative;height:205px"><canvas id="st-vol"></canvas></div></div>
+  </div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Precio promedio por ticket — tendencia ascendente</div><div style="position:relative;height:185px"><canvas id="st-precio"></canvas></div></div>
+    <div class="card"><div class="ct">Descuento sobre bruto (%)</div><div style="position:relative;height:185px"><canvas id="st-desc"></canvas></div></div>
+  </div>
+  <div class="card"><div class="ct">Detalle mensual completo</div><table><thead><tr><th>Mes</th><th class="r">Bruto</th><th class="r">Descuento</th><th class="r">Neto</th><th class="r">Unidades</th><th class="r">Tickets</th><th class="r">U/Ticket</th><th class="r">$/Ticket</th><th class="r">vs mes ant.</th></tr></thead><tbody id="st-tabla"></tbody></table></div>
+</div>
+
+<!-- ════════ VENTAS BONOS ════════ -->
+<div class="view" id="v-vt">
+  <div class="sl">Ventas Bonos Papa &amp; Tarmed (transferencias a sucursal)</div>
+  <div class="kg8" id="vt-kpis"></div>
+  <div id="vt-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Venta mensual vs costo ($)</div><div style="position:relative;height:195px"><canvas id="vt-val"></canvas></div></div>
+    <div class="card"><div class="ct">Margen bruto mensual (%)</div><div style="position:relative;height:195px"><canvas id="vt-mg"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 productos por venta</div><div id="vt-prod"></div></div>
+    <div class="card"><div class="ct">Top 10 por margen %</div><div id="vt-mgprod"></div></div>
+    <div class="card"><div class="ct">Operadores</div><table><thead><tr><th>Usuario</th><th class="r">Movs</th><th class="r">Venta</th><th class="r">Mg%</th></tr></thead><tbody id="vt-usr"></tbody></table><div style="margin-top:11px"><div class="ct">Top fabricantes</div><div id="vt-fab"></div></div></div>
+  </div>
+</div>
+
+<!-- ════════ NOTAS DE CRÉDITO ════════ -->
+<div class="view" id="v-nc">
+  <div class="sl">Notas de crédito (anulados)</div>
+  <div class="kg8" id="nc-kpis"></div>
+  <div id="nc-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Valor NC por mes</div><div style="position:relative;height:195px"><canvas id="nc-val"></canvas></div></div>
+    <div class="card"><div class="ct">Movimientos y unidades NC</div><div style="position:relative;height:195px"><canvas id="nc-mov"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 por valor anulado</div><div id="nc-prod"></div></div>
+    <div class="card"><div class="ct">Operadores NC</div><table><thead><tr><th>Usuario</th><th class="r">Movs</th><th class="r">Valor</th></tr></thead><tbody id="nc-usr"></tbody></table></div>
+    <div class="card"><div class="ct">Productos con más NC</div><div id="nc-freq"></div></div>
+  </div>
+</div>
+
+<!-- ════════ DEVOLUCIONES ════════ -->
+<div class="view" id="v-dv">
+  <div class="sl">Devoluciones</div>
+  <div class="kg8" id="dv-kpis"></div>
+  <div id="dv-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Valor devoluciones por mes</div><div style="position:relative;height:195px"><canvas id="dv-val"></canvas></div></div>
+    <div class="card"><div class="ct">Unidades devueltas por mes</div><div style="position:relative;height:195px"><canvas id="dv-uni"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 por valor devuelto</div><div id="dv-prod"></div></div>
+    <div class="card"><div class="ct">Operadores</div><table><thead><tr><th>Usuario</th><th class="r">Movs</th><th class="r">Uds</th><th class="r">Valor</th></tr></thead><tbody id="dv-usr"></tbody></table></div>
+    <div class="card"><div class="ct">Top 10 por unidades</div><div id="dv-uni-prod"></div></div>
+  </div>
+</div>
+
+<!-- ════════ AJUSTES ════════ -->
+<div class="view" id="v-aj">
+  <div class="sl">Ajustes de stock</div>
+  <div class="kg8" id="aj-kpis"></div>
+  <div id="aj-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Valor ajustes por mes</div><div style="position:relative;height:195px"><canvas id="aj-val"></canvas></div></div>
+    <div class="card"><div class="ct">Ajuste en más vs menos (unidades)</div><div style="position:relative;height:195px"><canvas id="aj-tipos"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 por valor</div><div id="aj-prod"></div></div>
+    <div class="card"><div class="ct">Top 10 por unidades</div><div id="aj-uni-prod"></div></div>
+    <div class="card"><div class="ct">Stock crítico — ≤1 ud, alto valor</div><table><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Precio u.</th></tr></thead><tbody id="aj-stock"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ════════ CONSUMO INTERNO ════════ -->
+<div class="view" id="v-ci">
+  <div class="sl">Consumo interno de personal</div>
+  <div class="kg4" id="ci-kpis"></div>
+  <div id="ci-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Valor consumido por mes</div><div style="position:relative;height:195px"><canvas id="ci-val"></canvas></div></div>
+    <div class="card"><div class="ct">Valor venta vs costo real</div><div style="position:relative;height:195px"><canvas id="ci-costo"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 por valor</div><div id="ci-prod"></div></div>
+    <div class="card"><div class="ct">Top 10 por unidades</div><div id="ci-uni-prod"></div></div>
+    <div class="card"><div class="ct">Operadores y fabricantes</div><table><thead><tr><th>Usuario</th><th class="r">Movs</th><th class="r">Uds</th><th class="r">Valor</th></tr></thead><tbody id="ci-usr"></tbody></table><div style="margin-top:11px"><div class="ct">Top fab.</div><div id="ci-fab"></div></div></div>
+  </div>
+</div>
+
+<!-- ════════ COMPRAS ════════ -->
+<div class="view" id="v-cp">
+  <div class="sl">Compras (remitos de proveedor) — Ene 2025 – Mar 2026</div>
+  <div class="kg8" id="cp-kpis"></div>
+  <div id="cp-alert"></div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Costo de compras por mes ($)</div><div style="position:relative;height:200px"><canvas id="cp-costo"></canvas></div></div>
+    <div class="card"><div class="ct">Compras vs venta neta — margen bruto (%)</div><div style="position:relative;height:200px"><canvas id="cp-mg"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Top 10 fabricantes por costo</div><div id="cp-fab"></div></div>
+    <div class="card"><div class="ct">Top 10 productos por costo</div><div id="cp-prod"></div></div>
+    <div class="card">
+      <div class="ct">Unidades compradas por mes</div>
+      <div style="position:relative;height:175px"><canvas id="cp-uds"></canvas></div>
+      <div style="margin-top:12px"><div class="ct">Operadores de compra</div>
+      <table><thead><tr><th>Usuario</th><th class="r">Movs</th><th class="r">Uds</th><th class="r">Costo</th></tr></thead><tbody id="cp-usr"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ COMPARATIVA ════════ -->
+<div class="view" id="v-co">
+  <div class="sl">Comparativa integral — todos los reportes</div>
+  <div class="cr2">
+    <div class="card"><div class="ct">Valor mensual — cinco reportes ($)</div><div style="position:relative;height:215px"><canvas id="co-main"></canvas></div></div>
+    <div class="card"><div class="ct">Tickets y precio — tendencias opuestas (estadística general)</div><div style="position:relative;height:215px"><canvas id="co-tijera"></canvas></div></div>
+  </div>
+  <div class="cr3">
+    <div class="card"><div class="ct">Resumen por tipo de movimiento</div><table><thead><tr><th>Tipo</th><th class="r">Movs</th><th class="r">Valor</th><th class="r">%</th></tr></thead><tbody id="co-tabla"></tbody></table></div>
+    <div class="card"><div class="ct">Operadores clave — todos los reportes</div><table><thead><tr><th>Usuario</th><th class="r">Ventas</th><th class="r">NC</th><th class="r">Devol.</th></tr></thead><tbody id="co-ops"></tbody></table></div>
+    <div class="card"><div class="ct">Movimientos por mes</div><div style="position:relative;height:175px"><canvas id="co-movs"></canvas></div></div>
+  </div>
+</div>
+
+</main>
+<footer>T&S Web &nbsp;·&nbsp; Dashboard Integral &nbsp;·&nbsp; Entre Ríos &nbsp;·&nbsp; <span id="footer-dt"></span></footer>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CONFIGURACIÓN — SOLO CAMBIÁS ESTAS URLs
+//  Cada hoja del Google Sheet maestro tiene su propia URL CSV
+// ══════════════════════════════════════════════════════════════
+const SHEETS = {
+  estadisticas: 'PEGAR_URL_CSV_HOJA_ESTADISTICAS',
+  ventas:       'PEGAR_URL_CSV_HOJA_VENTAS',
+  nc:           'PEGAR_URL_CSV_HOJA_NOTAS_CREDITO',
+  devoluciones: 'PEGAR_URL_CSV_HOJA_DEVOLUCIONES',
+  ajustes:      'PEGAR_URL_CSV_HOJA_AJUSTES',
+  consumo:      'PEGAR_URL_CSV_HOJA_CONSUMO',
+  compras:      'PEGAR_URL_CSV_HOJA_COMPRAS',
+};
+// ══════════════════════════════════════════════════════════════
+
+const CG='#34d399',CY='#f5c842',CR='#f87171',CB='#3d8bff',CP='#f472b6',CO='#ff6b35',CT='#2dd4bf';
+
+// ─ UTILS ───────────────────────────────────────────────────────
+function fmtM(n){
+  if(!n||isNaN(n)) return '—';
+  if(Math.abs(n)>=1e9) return '$'+(n/1e9).toFixed(2)+'B';
+  if(Math.abs(n)>=1e6) return '$'+(n/1e6).toFixed(1)+'M';
+  if(Math.abs(n)>=1e3) return '$'+(n/1e3).toFixed(0)+'k';
+  return '$'+Math.round(n).toLocaleString('es-AR');
+}
+function fmtN(n,d=0){return (n||0).toLocaleString('es-AR',{maximumFractionDigits:d})}
+function pct(a,b){return b===0?0:((a-b)/b*100)}
+function deltaHtml(v){
+  if(v===null||v===undefined) return '—';
+  const cls=v>0?'up':'dn', sign=v>0?'↑':'↓';
+  return `<span class="delta ${cls}">${sign} ${Math.abs(v).toFixed(1)}%</span>`;
+}
+function parseNum(s){
+  if(!s&&s!==0) return 0;
+  let c=String(s).trim();
+  if(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(c)) c=c.replace(/\./g,'').replace(',','.');
+  else c=c.replace(/\./g,'').replace(',','.');
+  return parseFloat(c)||0;
+}
+function parseCSV(txt){
+  const lines=txt.trim().split('\n');
+  const headers=lines[0].split(',').map(h=>h.trim().replace(/"/g,''));
+  return lines.slice(1).filter(l=>l.trim()&&l.split(',')[0].trim()).map(l=>{
+    const vals=l.split(',').map(v=>v.trim().replace(/"/g,''));
+    const obj={};
+    headers.forEach((h,i)=>obj[h]=vals[i]||'');
+    return obj;
+  });
+}
+
+// ─ CHARTS ──────────────────────────────────────────────────────
+const charts={};
+function bo(yf,twoAxis=false){
+  const base={
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#7a8099',font:{size:9,family:'DM Mono'}},grid:{color:'rgba(255,255,255,.04)'},border:{color:'rgba(255,255,255,.07)'}},
+      y:{ticks:{color:'#7a8099',font:{size:9,family:'DM Mono'},callback:yf||(v=>v)},grid:{color:'rgba(255,255,255,.04)'},border:{color:'rgba(255,255,255,.07)'}}
+    }
+  };
+  return base;
+}
+function bl(yf){return{...bo(yf),plugins:{legend:{display:true,labels:{color:'#7a8099',font:{size:10,family:'DM Mono'},boxWidth:9,boxHeight:9,padding:10}}}}}
+function mk(id,type,data,opts){
+  if(charts[id]) charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),{type,data,options:opts});
+}
+function barsHtml(items,col){
+  const mx=items[0][1];
+  return items.map(([n,v,f])=>`<div class="bi"><div class="bn" title="${n}">${n}</div><div class="bt"><div class="bf" style="width:${Math.round(v/mx*100)}%;background:${col}"></div></div><div class="bv">${f||fmtN(v)}</div></div>`).join('');
+}
+
+// ─ FETCH ALL SHEETS ────────────────────────────────────────────
+async function fetchSheet(key, url){
+  if(!url || url.startsWith('PEGAR_')) return null;
+  try{
+    const r=await fetch(url+'&t='+Date.now());
+    if(!r.ok) throw new Error(r.status);
+    return parseCSV(await r.text());
+  }catch(e){
+    console.warn(`Sheet "${key}" no disponible:`,e.message);
+    return null;
+  }
+}
+
+async function loadAll(){
+  const allDemo = Object.values(SHEETS).every(u=>u.startsWith('PEGAR_'));
+
+  if(allDemo){
+    setStatus('demo');
+    loadDemoData();
+    return;
+  }
+
+  setStatus('loading');
+  const [est, vt, nc, dv, aj, ci, cp] = await Promise.all([
+    fetchSheet('estadisticas', SHEETS.estadisticas),
+    fetchSheet('ventas',       SHEETS.ventas),
+    fetchSheet('nc',           SHEETS.nc),
+    fetchSheet('devoluciones', SHEETS.devoluciones),
+    fetchSheet('ajustes',      SHEETS.ajustes),
+    fetchSheet('consumo',      SHEETS.consumo),
+    fetchSheet('compras',      SHEETS.compras),
+  ]);
+
+  setStatus('live');
+  renderAll({est,vt,nc,dv,aj,ci,cp});
+}
+
+function setStatus(mode){
+  const badge=document.getElementById('status-badge');
+  const upd=document.getElementById('upd');
+  if(mode==='live'){
+    badge.className='badge live'; badge.textContent='● En vivo';
+    upd.textContent='Cargado: '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  } else if(mode==='demo'){
+    badge.className='badge demo'; badge.textContent='● Demo';
+    upd.textContent='Configurá el Sheet para ver datos reales';
+  } else {
+    badge.className='badge'; badge.textContent='● Cargando…';
+  }
+}
+
+// ─ RENDER ALL ──────────────────────────────────────────────────
+function renderAll(D){
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('nav').style.display='flex';
+  document.getElementById('footer-dt').textContent=new Date().toLocaleDateString('es-AR');
+
+  if(D.est) renderEstadisticas(D.est);
+  if(D.vt)  renderVentas(D.vt);
+  if(D.nc)  renderNC(D.nc);
+  if(D.dv)  renderDevoluciones(D.dv);
+  if(D.aj)  renderAjustes(D.aj);
+  if(D.ci)  renderConsumo(D.ci);
+  if(D.cp)  renderCompras(D.cp);
+  renderOverview(D);
+  renderComparativa(D);
+}
+
+// ─ ESTADÍSTICAS ────────────────────────────────────────────────
+function renderEstadisticas(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const bruto =rows.map(r=>parseNum(r.Bruto||r.bruto||0));
+  const neto  =rows.map(r=>parseNum(r.Neto||r.neto||0));
+  const uds   =rows.map(r=>parseNum(r.Unidades||r.unidades||0));
+  const tks   =rows.map(r=>parseNum(r.Tickets||r.tickets||0));
+  const pxtk  =rows.map(r=>parseNum(r.PrecioXTicket||r.PrecioPromXTck||0));
+  const desc  =rows.map(r=>{const v=parseNum(r.DescPct||r.Descuento||0); return v<1?v*100:v;});
+  const n=rows.length;
+
+  const tNeto=neto.reduce((a,b)=>a+b,0);
+  const tUds =uds.reduce((a,b)=>a+b,0);
+  const tTks =tks.reduce((a,b)=>a+b,0);
+  const dPx  =pct(pxtk[n-1],pxtk[0]);
+  const dTks =pct(tks[n-1],tks[0]);
+  const dUds =pct(uds[n-1],uds[0]);
+
+  document.getElementById('st-periodo').textContent=`${labels[0]} – ${labels[n-1]} (${n} meses)`;
+  document.getElementById('periodo').textContent=`${labels[0]} – ${labels[n-1]}`;
+
+  document.getElementById('st-kpis').innerHTML=`
+    <div class="kpi g"><div class="kl">Venta neta acumulada</div><div class="kv g">${fmtM(tNeto)}</div><div class="ks">${n} meses</div></div>
+    <div class="kpi g"><div class="kl">Unidades totales</div><div class="kv g">${fmtN(tUds)}</div><div class="ks">prom. ${fmtN(Math.round(tUds/n))}/mes</div></div>
+    <div class="kpi g"><div class="kl">Tickets totales</div><div class="kv g">${fmtN(tTks)}</div><div class="ks">prom. ${fmtN(Math.round(tTks/n))}/mes</div></div>
+    <div class="kpi y"><div class="kl">Precio x ticket (último)</div><div class="kv y">${fmtM(pxtk[n-1])}</div><div class="ks">${deltaHtml(dPx)} vs inicio</div></div>
+    <div class="kpi ${dTks<-5?'r':'y'}"><div class="kl">Tickets — tendencia</div><div class="kv ${dTks<-5?'r':'y'}">${deltaHtml(dTks)}</div><div class="ks">${fmtN(tks[0])} → ${fmtN(tks[n-1])}</div></div>
+    <div class="kpi ${dUds<-5?'r':'y'}"><div class="kl">Unidades — tendencia</div><div class="kv ${dUds<-5?'r':'y'}">${deltaHtml(dUds)}</div><div class="ks">${fmtN(uds[0])} → ${fmtN(uds[n-1])}</div></div>
+  `;
+
+  if(dPx>10&&dTks<-5){
+    document.getElementById('st-alert').innerHTML=`<div class="ab r"><span class="ai">⚠</span><span><strong>Fenómeno de tijera:</strong> precio por ticket +${dPx.toFixed(1)}% mientras tickets caen ${Math.abs(dTks).toFixed(1)}% y unidades ${Math.abs(dUds).toFixed(1)}%. La facturación crece por inflación de precios, no por mayor volumen.</span></div>`;
+  }
+
+  mk('st-neto','bar',{labels,datasets:[{data:neto,backgroundColor:neto.map(v=>v===Math.max(...neto)?CT:'rgba(45,212,191,.3)'),borderRadius:3,borderSkipped:false}]},bo(v=>'$'+(v/1e9).toFixed(2)+'B'));
+  mk('st-vol','line',{labels,datasets:[{label:'Tickets',data:tks,borderColor:CG,backgroundColor:'rgba(52,211,153,.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2},{label:'Unidades',data:uds,borderColor:CY,tension:.4,pointRadius:3,borderWidth:2}]},bl(v=>fmtN(v)));
+  mk('st-precio','line',{labels,datasets:[{data:pxtk,borderColor:CT,backgroundColor:'rgba(45,212,191,.1)',fill:true,tension:.4,pointRadius:4,borderWidth:2}]},bo(v=>'$'+fmtN(Math.round(v/1000))+'k'));
+  mk('st-desc','line',{labels,datasets:[{data:desc,borderColor:CP,backgroundColor:'rgba(244,114,182,.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2}]},bo(v=>v.toFixed(1)+'%'));
+
+  document.getElementById('st-tabla').innerHTML=rows.map((r,i)=>{
+    const b=bruto[i],ne=neto[i],u=uds[i],t=tks[i],px=pxtk[i];
+    const d=b>0?((b-ne)/b*100):0;
+    const vs=i>0?pct(ne,neto[i-1]):null;
+    return `<tr><td><strong>${labels[i]}</strong></td><td class="r">${fmtM(b)}</td><td class="r">${d.toFixed(1)}%</td><td class="r g">${fmtM(ne)}</td><td class="r">${fmtN(u)}</td><td class="r">${fmtN(t)}</td><td class="r">${t>0?(u/t).toFixed(2):'-'}</td><td class="r y">$${fmtN(Math.round(px/1000))}k</td><td class="r">${vs!==null?deltaHtml(vs):'—'}</td></tr>`;
+  }).join('');
+
+  // store for overview
+  window._st={labels,neto,tks,uds,pxtk};
+}
+
+// ─ VENTAS ──────────────────────────────────────────────────────
+function renderVentas(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const vta =rows.map(r=>parseNum(r.Venta||r.venta||r.ValorVenta||0));
+  const cst =rows.map(r=>parseNum(r.Costo||r.costo||r.CostoTotal||0));
+  const mg  =vta.map((v,i)=>v>0?((v-cst[i])/v*100):0);
+  const tVta=vta.reduce((a,b)=>a+b,0);
+  const tCst=cst.reduce((a,b)=>a+b,0);
+  const tMg =tVta>0?((tVta-tCst)/tVta*100):0;
+
+  document.getElementById('vt-kpis').innerHTML=`
+    <div class="kpi g"><div class="kl">Venta total</div><div class="kv g">${fmtM(tVta)}</div><div class="ks">${rows.length} meses</div></div>
+    <div class="kpi g"><div class="kl">Costo total</div><div class="kv g">${fmtM(tCst)}</div><div class="ks">base de costo</div></div>
+    <div class="kpi g"><div class="kl">Margen bruto</div><div class="kv g">${fmtM(tVta-tCst)}</div><div class="ks">${tMg.toFixed(1)}% promedio</div></div>
+    <div class="kpi g"><div class="kl">Unidades</div><div class="kv g">${fmtN(rows.reduce((a,r)=>a+parseNum(r.Unidades||0),0))}</div><div class="ks">total período</div></div>
+    <div class="kpi y"><div class="kl">Mejor margen</div><div class="kv y">${Math.max(...mg).toFixed(1)}%</div><div class="ks">${labels[mg.indexOf(Math.max(...mg))]}</div></div>
+    <div class="kpi y"><div class="kl">Tendencia margen</div><div class="kv y">${deltaHtml(pct(mg[mg.length-1],mg[0]))}</div><div class="ks">${mg[0].toFixed(1)}% → ${mg[mg.length-1].toFixed(1)}%</div></div>
+    <div class="kpi y"><div class="kl">Productos únicos</div><div class="kv y">${parseNum(rows[0].ProductosUnicos||'0')||'—'}</div><div class="ks">con al menos 1 venta</div></div>
+    <div class="kpi y"><div class="kl">Fabricantes</div><div class="kv y">${parseNum(rows[0].Fabricantes||'0')||'—'}</div><div class="ks">involucrados</div></div>
+  `;
+
+  mk('vt-val','bar',{labels,datasets:[{label:'Costo',data:cst,backgroundColor:'rgba(245,200,66,.6)',borderRadius:3,borderSkipped:false},{label:'Margen',data:vta.map((v,i)=>v-cst[i]),backgroundColor:'rgba(52,211,153,.7)',borderRadius:3,borderSkipped:false}]},bl(fmtM));
+  mk('vt-mg','line',{labels,datasets:[{data:mg,borderColor:CG,backgroundColor:'rgba(52,211,153,.1)',fill:true,tension:.4,pointRadius:4,borderWidth:2}]},bo(v=>v.toFixed(1)+'%'));
+
+  // Products & users from auxiliary columns
+  const prods=getTopN(rows,'Producto','ValorVenta',10);
+  const mgProds=getTopN(rows,'ProductoMg','MargenPct',10,'%');
+  const users=rows.filter(r=>r.Usuario&&r.Usuario!='').map(r=>({u:r.Usuario,m:parseNum(r.UsuarioMovs),v:parseNum(r.UsuarioVenta),mg:parseNum(r.UsuarioMg)})).filter(r=>r.v>0);
+  const fabs=getTopN(rows,'Fabricante','FabVenta',8);
+
+  if(prods.length) document.getElementById('vt-prod').innerHTML=barsHtml(prods,CG);
+  if(mgProds.length) document.getElementById('vt-mgprod').innerHTML=barsHtml(mgProds,CT);
+  if(users.length) document.getElementById('vt-usr').innerHTML=users.map(r=>`<tr><td>${r.u}</td><td class="r">${fmtN(r.m)}</td><td class="r g">${fmtM(r.v)}</td><td class="r">${r.mg.toFixed(1)}%</td></tr>`).join('');
+  if(fabs.length) document.getElementById('vt-fab').innerHTML=barsHtml(fabs,CG);
+
+  window._vt={labels,vta,cst};
+}
+
+// ─ NOTAS DE CRÉDITO ────────────────────────────────────────────
+function renderNC(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const val =rows.map(r=>parseNum(r.Valor||r.valor||0));
+  const movs=rows.map(r=>parseNum(r.Movimientos||r.movimientos||0));
+  const unis=rows.map(r=>parseNum(r.Unidades||r.unidades||0));
+  const tVal=val.reduce((a,b)=>a+b,0);
+  const tMovs=movs.reduce((a,b)=>a+b,0);
+
+  document.getElementById('nc-kpis').innerHTML=`
+    <div class="kpi p"><div class="kl">Valor total anulado</div><div class="kv p">${fmtM(tVal)}</div><div class="ks">precio venta</div></div>
+    <div class="kpi p"><div class="kl">Movimientos</div><div class="kv p">${fmtN(tMovs)}</div><div class="ks">total período</div></div>
+    <div class="kpi p"><div class="kl">Unidades anuladas</div><div class="kv p">${fmtN(unis.reduce((a,b)=>a+b,0))}</div><div class="ks">total período</div></div>
+    <div class="kpi p"><div class="kl">Productos únicos</div><div class="kv p">${parseNum(rows[0].ProductosUnicos||'0')||'—'}</div><div class="ks">con nota de crédito</div></div>
+    <div class="kpi p"><div class="kl">Pico mensual</div><div class="kv p">${fmtM(Math.max(...val))}</div><div class="ks">${labels[val.indexOf(Math.max(...val))]}</div></div>
+    <div class="kpi p"><div class="kl">Fabricantes</div><div class="kv p">${parseNum(rows[0].Fabricantes||'0')||'—'}</div><div class="ks">involucrados</div></div>
+    <div class="kpi p"><div class="kl">Operador 1</div><div class="kv p">${rows[0].Op1Pct||'—'}</div><div class="ks">${rows[0].Op1Nom||'—'}</div></div>
+    <div class="kpi p"><div class="kl">Operador 2</div><div class="kv p">${rows[0].Op2Pct||'—'}</div><div class="ks">${rows[0].Op2Nom||'—'}</div></div>
+  `;
+
+  mk('nc-val','bar',{labels,datasets:[{data:val,backgroundColor:val.map(v=>v===Math.max(...val)?CP:'rgba(244,114,182,.3)'),borderRadius:3,borderSkipped:false}]},bo(fmtM));
+  mk('nc-mov','line',{labels,datasets:[{label:'Movimientos',data:movs,borderColor:CP,backgroundColor:'rgba(244,114,182,.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2},{label:'Unidades',data:unis,borderColor:'#c084fc',backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2}]},bl());
+
+  const prods=getTopN(rows,'Producto','ValorProd',10);
+  const users=rows.filter(r=>r.Usuario&&r.Usuario!='').map(r=>({u:r.Usuario,m:parseNum(r.UsuarioMovs),v:parseNum(r.UsuarioValor)})).filter(r=>r.v>0);
+  const freq=getTopN(rows,'ProdFrec','FrecMovs',10,' movs');
+
+  if(prods.length) document.getElementById('nc-prod').innerHTML=barsHtml(prods,CP);
+  if(users.length) document.getElementById('nc-usr').innerHTML=users.map(r=>`<tr><td>${r.u}</td><td class="r">${fmtN(r.m)}</td><td class="r p">${fmtM(r.v)}</td></tr>`).join('');
+  if(freq.length) document.getElementById('nc-freq').innerHTML=barsHtml(freq,CP);
+
+  window._nc={labels,val,movs};
+}
+
+// ─ DEVOLUCIONES ────────────────────────────────────────────────
+function renderDevoluciones(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const val=rows.map(r=>parseNum(r.Valor||r.valor||0));
+  const uni=rows.map(r=>parseNum(r.Unidades||r.unidades||0));
+  const tVal=val.reduce((a,b)=>a+b,0);
+
+  document.getElementById('dv-kpis').innerHTML=`
+    <div class="kpi b"><div class="kl">Valor devuelto</div><div class="kv b">${fmtM(tVal)}</div><div class="ks">total período</div></div>
+    <div class="kpi b"><div class="kl">Movimientos</div><div class="kv b">${fmtN(rows.reduce((a,r)=>a+parseNum(r.Movimientos||0),0))}</div><div class="ks">total período</div></div>
+    <div class="kpi b"><div class="kl">Unidades devueltas</div><div class="kv b">${fmtN(uni.reduce((a,b)=>a+b,0))}</div><div class="ks">total período</div></div>
+    <div class="kpi b"><div class="kl">Productos únicos</div><div class="kv b">${parseNum(rows[0].ProductosUnicos||'0')||'—'}</div><div class="ks">con devolución</div></div>
+    <div class="kpi g"><div class="kl">Dev. a cliente</div><div class="kv g">${parseNum(rows[0].DevCliente||'0')||'—'}</div><div class="ks">${rows[0].DevClientePct||''}</div></div>
+    <div class="kpi g"><div class="kl">Dev. a proveedor</div><div class="kv g">${parseNum(rows[0].DevProveedor||'0')||'—'}</div><div class="ks">${rows[0].DevProveedorPct||''}</div></div>
+    <div class="kpi g"><div class="kl">Fabricantes</div><div class="kv g">${parseNum(rows[0].Fabricantes||'0')||'—'}</div><div class="ks">involucrados</div></div>
+    <div class="kpi g"><div class="kl">Operador principal</div><div class="kv g">${rows[0].OpPrincipalPct||'—'}</div><div class="ks">${rows[0].OpPrincipalNom||'—'}</div></div>
+  `;
+
+  mk('dv-val','bar',{labels,datasets:[{data:val,backgroundColor:val.map(v=>v===Math.max(...val)?CB:'rgba(61,139,255,.3)'),borderRadius:3,borderSkipped:false}]},bo(fmtM));
+  mk('dv-uni','bar',{labels,datasets:[{data:uni,backgroundColor:uni.map(v=>v===Math.max(...uni)?CB:'rgba(61,139,255,.3)'),borderRadius:3,borderSkipped:false}]},bo());
+
+  const prods=getTopN(rows,'Producto','ValorProd',10);
+  const users=rows.filter(r=>r.Usuario&&r.Usuario!='').map(r=>({u:r.Usuario,m:parseNum(r.UsuarioMovs),ud:parseNum(r.UsuarioUds),v:parseNum(r.UsuarioValor)})).filter(r=>r.v>0);
+  const uniProd=getTopN(rows,'ProdUni','UniProd',10,' u');
+
+  if(prods.length) document.getElementById('dv-prod').innerHTML=barsHtml(prods,CB);
+  if(users.length) document.getElementById('dv-usr').innerHTML=users.map(r=>`<tr><td>${r.u}</td><td class="r">${fmtN(r.m)}</td><td class="r">${fmtN(r.ud)}</td><td class="r b">${fmtM(r.v)}</td></tr>`).join('');
+  if(uniProd.length) document.getElementById('dv-uni-prod').innerHTML=barsHtml(uniProd,CB);
+
+  window._dv={labels,val,uni};
+}
+
+// ─ AJUSTES ─────────────────────────────────────────────────────
+function renderAjustes(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const val=rows.map(r=>parseNum(r.Valor||r.valor||0));
+  const mas=rows.map(r=>parseNum(r.AjMas||r.AjusteMas||0));
+  const men=rows.map(r=>parseNum(r.AjMenos||r.AjusteMenos||0));
+  const tVal=val.reduce((a,b)=>a+b,0);
+
+  document.getElementById('aj-kpis').innerHTML=`
+    <div class="kpi o"><div class="kl">Movimientos</div><div class="kv o">${fmtN(rows.reduce((a,r)=>a+parseNum(r.Movimientos||0),0))}</div><div class="ks">total período</div></div>
+    <div class="kpi o"><div class="kl">Ajuste en más</div><div class="kv o">${fmtN(rows.reduce((a,r)=>a+parseNum(r.CantMas||0),0))}</div><div class="ks">total movs</div></div>
+    <div class="kpi o"><div class="kl">Ajuste en menos</div><div class="kv o">${fmtN(rows.reduce((a,r)=>a+parseNum(r.CantMenos||0),0))}</div><div class="ks">total movs</div></div>
+    <div class="kpi o"><div class="kl">Balance neto uds</div><div class="kv o">${fmtN(mas.reduce((a,b)=>a+b,0)-men.reduce((a,b)=>a+b,0))}</div><div class="ks">período completo</div></div>
+    <div class="kpi y"><div class="kl">Valor total</div><div class="kv y">${fmtM(tVal)}</div><div class="ks">precio venta abs.</div></div>
+    <div class="kpi y"><div class="kl">Productos únicos</div><div class="kv y">${parseNum(rows[0].ProductosUnicos||'0')||'—'}</div><div class="ks">con ajuste</div></div>
+    <div class="kpi y"><div class="kl">Stock ≤ 5 uds</div><div class="kv y">${parseNum(rows[0].StockBajo||'0')||'—'}</div><div class="ks">al cierre</div></div>
+    <div class="kpi y"><div class="kl">Sin reposición</div><div class="kv y">${parseNum(rows[0].SinReposicion||'0')||'—'}</div><div class="ks">solo egresos</div></div>
+  `;
+
+  mk('aj-val','bar',{labels,datasets:[{data:val,backgroundColor:val.map(v=>v===Math.max(...val)?CO:'rgba(255,107,53,.3)'),borderRadius:3,borderSkipped:false}]},bo(fmtM));
+  mk('aj-tipos','bar',{labels,datasets:[{label:'Más',data:mas,backgroundColor:'rgba(0,212,170,.7)',borderRadius:3,borderSkipped:false},{label:'Menos',data:men,backgroundColor:'rgba(255,107,53,.7)',borderRadius:3,borderSkipped:false}]},bl());
+
+  const prods=getTopN(rows,'Producto','ValorProd',10);
+  const uniProd=getTopN(rows,'ProdUni','UniProd',10,' u');
+  const stock=rows.filter(r=>r.StockProd&&r.StockProd!='').map(r=>({p:r.StockProd,s:parseNum(r.StockCant),px:parseNum(r.StockPrecio)})).filter(r=>r.s<=1&&r.px>0).sort((a,b)=>b.px-a.px).slice(0,8);
+
+  if(prods.length) document.getElementById('aj-prod').innerHTML=barsHtml(prods,CO);
+  if(uniProd.length) document.getElementById('aj-uni-prod').innerHTML=barsHtml(uniProd,CY);
+  if(stock.length) document.getElementById('aj-stock').innerHTML=stock.map(r=>`<tr><td>${r.p}</td><td class="r ${r.s===0?'r2':''}">${r.s}</td><td class="r">${fmtM(r.px)}</td></tr>`).join('');
+
+  window._aj={labels,val,mas,men};
+}
+
+// ─ CONSUMO INTERNO ─────────────────────────────────────────────
+function renderConsumo(rows){
+  const labels=rows.map(r=>r.Mes||r.mes||Object.values(r)[0]);
+  const val=rows.map(r=>parseNum(r.Valor||r.valor||0));
+  const cst=rows.map(r=>parseNum(r.Costo||r.costo||0));
+  const tVal=val.reduce((a,b)=>a+b,0);
+  const tCst=cst.reduce((a,b)=>a+b,0);
+
+  document.getElementById('ci-kpis').innerHTML=`
+    <div class="kpi t"><div class="kl">Movimientos</div><div class="kv t">${fmtN(rows.reduce((a,r)=>a+parseNum(r.Movimientos||0),0))}</div><div class="ks">total período</div></div>
+    <div class="kpi t"><div class="kl">Unidades consumidas</div><div class="kv t">${fmtN(rows.reduce((a,r)=>a+parseNum(r.Unidades||0),0))}</div><div class="ks">54 productos</div></div>
+    <div class="kpi t"><div class="kl">Valor precio venta</div><div class="kv t">${fmtM(tVal)}</div><div class="ks">costo: ${fmtM(tCst)}</div></div>
+    <div class="kpi t"><div class="kl">Margen resignado</div><div class="kv t">${tVal>0?((tVal-tCst)/tVal*100).toFixed(1)+'%':'—'}</div><div class="ks">${fmtM(tVal-tCst)} sobre costo</div></div>
+  `;
+
+  mk('ci-val','bar',{labels,datasets:[{data:val,backgroundColor:val.map(v=>v===Math.max(...val)?CT:'rgba(45,212,191,.3)'),borderRadius:3,borderSkipped:false}]},bo(fmtM));
+  mk('ci-costo','bar',{labels,datasets:[{label:'Valor venta',data:val,backgroundColor:'rgba(45,212,191,.6)',borderRadius:3,borderSkipped:false},{label:'Costo real',data:cst,backgroundColor:'rgba(245,200,66,.6)',borderRadius:3,borderSkipped:false}]},bl(fmtM));
+
+  const prods=getTopN(rows,'Producto','ValorProd',10);
+  const uniProd=getTopN(rows,'ProdUni','UniProd',10,' u');
+  const users=rows.filter(r=>r.Usuario&&r.Usuario!='').map(r=>({u:r.Usuario,m:parseNum(r.UsuarioMovs),ud:parseNum(r.UsuarioUds),v:parseNum(r.UsuarioValor)})).filter(r=>r.v>0);
+  const fabs=getTopN(rows,'Fabricante','FabValor',8);
+
+  if(prods.length) document.getElementById('ci-prod').innerHTML=barsHtml(prods,CT);
+  if(uniProd.length) document.getElementById('ci-uni-prod').innerHTML=barsHtml(uniProd,CY);
+  if(users.length) document.getElementById('ci-usr').innerHTML=users.map(r=>`<tr><td>${r.u}</td><td class="r">${fmtN(r.m)}</td><td class="r">${fmtN(r.ud)}</td><td class="r t">${fmtM(r.v)}</td></tr>`).join('');
+  if(fabs.length) document.getElementById('ci-fab').innerHTML=barsHtml(fabs,CT);
+
+  window._ci={labels,val,cst};
+}
+
+
+// ─ COMPRAS ─────────────────────────────────────────────────────
+function renderCompras(rows){
+  const labels15=['Ene 25','Feb 25','Mar 25','Abr 25','May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26'];
+  const labels12=['Abr 25','May 25','Jun 25','Jul 25','Ago 25','Sep 25','Oct 25','Nov 25','Dic 25','Ene 26','Feb 26','Mar 26'];
+  const costoM =rows.map(r=>parseNum(r.CostoMes||r.Costo||0));
+  const udsM   =rows.map(r=>parseNum(r.UdsMes||r.Unidades||0));
+  const movsM  =rows.map(r=>parseNum(r.MovsMes||r.Movimientos||0));
+  const mgM    =rows.map(r=>parseNum(r.MargenPct||0));
+  const tCosto =costoM.reduce((a,b)=>a+b,0);
+  const tUds   =udsM.reduce((a,b)=>a+b,0);
+  const tMovs  =movsM.reduce((a,b)=>a+b,0);
+  const labs   =rows.length>12?labels15:labels12;
+
+  document.getElementById('cp-kpis').innerHTML=`
+    <div class="kpi t"><div class="kl">Costo total compras</div><div class="kv t">${fmtM(tCosto)}</div><div class="ks">${labs[0]} – ${labs[labs.length-1]}</div></div>
+    <div class="kpi t"><div class="kl">Unidades compradas</div><div class="kv t">${fmtN(tUds)}</div><div class="ks">total período</div></div>
+    <div class="kpi t"><div class="kl">Movimientos</div><div class="kv t">${fmtN(tMovs)}</div><div class="ks">remitos de proveedor</div></div>
+    <div class="kpi t"><div class="kl">Productos únicos</div><div class="kv t">${parseNum(rows[0].ProductosUnicos||'0')||'—'}</div><div class="ks">comprados</div></div>
+    <div class="kpi y"><div class="kl">Fabricantes</div><div class="kv y">${parseNum(rows[0].Fabricantes||'0')||'—'}</div><div class="ks">proveedores</div></div>
+    <div class="kpi y"><div class="kl">Mg. bruto actual</div><div class="kv y">${mgM.length?mgM[mgM.length-1].toFixed(1)+'%':'—'}</div><div class="ks">${labs[labs.length-1]}</div></div>
+    <div class="kpi ${mgM.length>1&&mgM[mgM.length-1]>mgM[0]?'g':'r'}"><div class="kl">Tendencia margen</div><div class="kv ${mgM.length>1&&mgM[mgM.length-1]>mgM[0]?'g':'r'}">${mgM.length>1?deltaHtml(pct(mgM[mgM.length-1],mgM[0])):'—'}</div><div class="ks">${mgM.length>1?mgM[0].toFixed(1)+'% → '+mgM[mgM.length-1].toFixed(1)+'%':''}</div></div>
+    <div class="kpi y"><div class="kl">Pico de compras</div><div class="kv y">${fmtM(Math.max(...costoM))}</div><div class="ks">${labs[costoM.indexOf(Math.max(...costoM))]}</div></div>
+  `;
+
+  if(mgM.some(v=>v>0)){
+    document.getElementById('cp-alert').innerHTML=`<div class="ab g"><span class="ai">✦</span><span><strong>Margen bruto compras/ventas en mejora sostenida:</strong> ${mgM[0].toFixed(1)}% (${labs[0]}) → ${mgM[mgM.length-1].toFixed(1)}% (${labs[labs.length-1]}). Las compras crecen más lento que las ventas — señal de mejora en la rentabilidad del negocio.</span></div>`;
+  }
+
+  mk('cp-costo','bar',{labels:labs,datasets:[{data:costoM,backgroundColor:costoM.map(v=>v===Math.max(...costoM)?CT:'rgba(45,212,191,.3)'),borderRadius:3,borderSkipped:false}]},bo(fmtM));
+
+  if(mgM.some(v=>v>0)){
+    mk('cp-mg','line',{labels:labs,datasets:[{data:mgM,borderColor:CG,backgroundColor:'rgba(52,211,153,.1)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:mgM.map(v=>v>=50?CG:CY),borderWidth:2}]},bo(v=>v.toFixed(1)+'%'));
+  }
+
+  mk('cp-uds','bar',{labels:labs,datasets:[{data:udsM,backgroundColor:'rgba(45,212,191,.5)',borderRadius:3,borderSkipped:false}]},bo(v=>fmtN(v)));
+
+  const fabs =getTopN(rows,'Fabricante','FabCosto',10);
+  const prods=getTopN(rows,'Producto','ProdCosto',10);
+  const users=rows.filter(r=>r.Usuario&&r.Usuario!='').map(r=>({u:r.Usuario,m:parseNum(r.UsuarioMovs),ud:parseNum(r.UsuarioUds),c:parseNum(r.UsuarioCosto)})).filter(r=>r.c>0);
+
+  if(fabs.length)  document.getElementById('cp-fab').innerHTML=barsHtml(fabs,CT);
+  if(prods.length) document.getElementById('cp-prod').innerHTML=barsHtml(prods,CT);
+  if(users.length) document.getElementById('cp-usr').innerHTML=users.map(r=>`<tr><td>${r.u}</td><td class="r">${fmtN(r.m)}</td><td class="r">${fmtN(r.ud)}</td><td class="r t">${fmtM(r.c)}</td></tr>`).join('');
+
+  window._cp={labels:labs,costoM,udsM};
+}
+
+// ─ OVERVIEW ────────────────────────────────────────────────────
+function renderOverview(D){
+  const vtv  = window._vt?.vta  || [];
+  const cpv  = window._cp?.costoM || [];
+  const ncv  = window._nc?.val  || [];
+  const dvv  = window._dv?.val  || [];
+  const ajv  = window._aj?.val  || [];
+  const civ  = window._ci?.val  || [];
+  const labels=window._vt?.labels||window._nc?.labels||window._aj?.labels||[];
+
+  const tVt=vtv.reduce((a,b)=>a+b,0);
+  const tNc=ncv.reduce((a,b)=>a+b,0);
+  const tDv=dvv.reduce((a,b)=>a+b,0);
+  const tAj=ajv.reduce((a,b)=>a+b,0);
+  const tCi=civ.reduce((a,b)=>a+b,0);
+  const grand=tVt+tNc+tAj+tDv+tCi;
+
+  document.getElementById('ov-kpis').innerHTML=`
+    <div class="kpi g"><div class="kl">Ventas bonos/Tarmed</div><div class="kv g">${fmtM(tVt)}</div><div class="ks">transferencias sucursal</div></div>
+    <div class="kpi p"><div class="kl">Notas de crédito</div><div class="kv p">${fmtM(tNc)}</div><div class="ks">anulaciones</div></div>
+    <div class="kpi o"><div class="kl">Ajustes de stock</div><div class="kv o">${fmtM(tAj)}</div><div class="ks">correcciones</div></div>
+    <div class="kpi b"><div class="kl">Devoluciones</div><div class="kv b">${fmtM(tDv)}</div><div class="ks">total período</div></div>
+    <div class="kpi t"><div class="kl">Consumo interno</div><div class="kv t">${fmtM(tCi)}</div><div class="ks">personal</div></div>
+    <div class="kpi y"><div class="kl">Total valor movido</div><div class="kv y">${fmtM(grand)}</div><div class="ks">todos los reportes</div></div>
+    <div class="kpi t"><div class="kl">Compras totales</div><div class="kv t">${fmtM(cpv.reduce((a,b)=>a+b,0))}</div><div class="ks">costo de mercadería</div></div>
+    <div class="kpi y"><div class="kl">NC / Ventas</div><div class="kv y">${tVt>0?(tNc/tVt*100).toFixed(1)+'%':'—'}</div><div class="ks">ratio de anulación</div></div>
+    <div class="kpi y"><div class="kl">Devol. / Ventas</div><div class="kv y">${tVt>0?(tDv/tVt*100).toFixed(1)+'%':'—'}</div><div class="ks">ratio devolución</div></div>
+  `;
+
+  if(labels.length){
+    mk('ov-main','bar',{labels,datasets:[
+      {label:'Ventas',data:vtv,backgroundColor:'rgba(52,211,153,.7)',borderRadius:3,borderSkipped:false},
+      {label:'NC',data:ncv,backgroundColor:'rgba(244,114,182,.65)',borderRadius:3,borderSkipped:false},
+      {label:'Ajustes',data:ajv,backgroundColor:'rgba(255,107,53,.6)',borderRadius:3,borderSkipped:false},
+      {label:'Devoluciones',data:dvv,backgroundColor:'rgba(61,139,255,.55)',borderRadius:3,borderSkipped:false},
+      {label:'Consumo',data:civ,backgroundColor:'rgba(45,212,191,.55)',borderRadius:3,borderSkipped:false}
+    ]},bl(fmtM));
+  }
+
+  if(grand>0){
+    mk('ov-dona','doughnut',{
+      labels:[`Ventas ${fmtM(tVt)}`,`NC ${fmtM(tNc)}`,`Ajustes ${fmtM(tAj)}`,`Devol. ${fmtM(tDv)}`,`Consumo ${fmtM(tCi)}`],
+      datasets:[{data:[tVt,tNc,tAj,tDv,tCi],backgroundColor:[CG,CP,CO,CB,CT],borderWidth:0,hoverOffset:6}]
+    },{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{color:'#7a8099',font:{size:10,family:'DM Mono'},boxWidth:10,boxHeight:10,padding:8}}}});
+  }
+}
+
+// ─ COMPARATIVA ─────────────────────────────────────────────────
+function renderComparativa(D){
+  const vtv =window._vt?.vta  ||[];
+  const ncv =window._nc?.val  ||[];
+  const dvv =window._dv?.val  ||[];
+  const ajv =window._aj?.val  ||[];
+  const civ =window._ci?.val  ||[];
+  const labels=window._vt?.labels||window._nc?.labels||window._aj?.labels||[];
+
+  if(labels.length){
+    mk('co-main','line',{labels,datasets:[
+      {label:'Ventas',data:vtv,borderColor:CG,backgroundColor:'rgba(52,211,153,.07)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+      {label:'NC',data:ncv,borderColor:CP,backgroundColor:'rgba(244,114,182,.07)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+      {label:'Ajustes',data:ajv,borderColor:CO,backgroundColor:'transparent',tension:.4,pointRadius:2,borderWidth:2},
+      {label:'Devol.',data:dvv,borderColor:CB,backgroundColor:'transparent',tension:.4,pointRadius:2,borderWidth:2}
+    ]},bl(fmtM));
+  }
+
+  // Tijera chart
+  const st=window._st;
+  if(st){
+    mk('co-tijera','line',{labels:st.labels,datasets:[
+      {label:'Tickets',data:st.tks,borderColor:CG,backgroundColor:'rgba(52,211,153,.1)',fill:true,tension:.4,pointRadius:3,borderWidth:2,yAxisID:'y1'},
+      {label:'Precio x ticket',data:st.pxtk,borderColor:CP,backgroundColor:'transparent',tension:.4,pointRadius:3,borderWidth:2,yAxisID:'y2'}
+    ]},{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:'#7a8099',font:{size:10,family:'DM Mono'},boxWidth:9,boxHeight:9,padding:10}}},scales:{x:{ticks:{color:'#7a8099',font:{size:9,family:'DM Mono'}},grid:{color:'rgba(255,255,255,.04)'}},y1:{type:'linear',position:'left',ticks:{color:'#7a8099',font:{size:9,family:'DM Mono'},callback:v=>fmtN(v)},grid:{color:'rgba(255,255,255,.04)'}},y2:{type:'linear',position:'right',ticks:{color:CP,font:{size:9,family:'DM Mono'},callback:v=>'$'+fmtN(Math.round(v/1000))+'k'},grid:{display:false}}}});
+  }
+
+  // Summary table
+  const tVt=vtv.reduce((a,b)=>a+b,0),tNc=ncv.reduce((a,b)=>a+b,0);
+  const tDv=dvv.reduce((a,b)=>a+b,0),tAj=ajv.reduce((a,b)=>a+b,0),tCi=civ.reduce((a,b)=>a+b,0);
+  const tCp=cpv.reduce((a,b)=>a+b,0);
+  const grand=tVt+tNc+tAj+tDv+tCi;
+  const fmt2=(v)=>grand>0?(v/grand*100).toFixed(1)+'%':'—';
+
+  document.getElementById('co-tabla').innerHTML=[
+    ['t','Ventas bonos/Tarmed',fmtM(tVt),fmt2(tVt)],
+    ['p','Notas de crédito',fmtM(tNc),fmt2(tNc)],
+    ['o','Ajustes de stock',fmtM(tAj),fmt2(tAj)],
+    ['b','Devoluciones',fmtM(tDv),fmt2(tDv)],
+    ['g','Consumo interno',fmtM(tCi),fmt2(tCi)],
+    ['teal','Compras (costo)',fmtM(tCp),'—'],
+  ].map(([c,n,v,p])=>`<tr><td class="${c}">${n}</td><td class="r">${v}</td><td class="r">${p}</td></tr>`)
+  .join('')+`<tr style="border-top:1px solid var(--br2)"><td class="tot">TOTAL</td><td class="r tot">${fmtM(grand)}</td><td class="r tot">100%</td></tr>`;
+}
+
+// ─ HELPER: extract top-N from auxiliary columns ───────────────
+function getTopN(rows, colName, colVal, n, suffix=''){
+  const items=[];
+  rows.forEach(r=>{
+    if(r[colName]&&r[colName]!=''){
+      const v=parseNum(r[colVal]);
+      if(v>0) items.push([r[colName],v,suffix?fmtN(v)+suffix:fmtM(v)]);
+    }
+  });
+  return items.sort((a,b)=>b[1]-a[1]).slice(0,n);
+}
+
+// ─ DEMO DATA ─────────────────────────────────────────────────
+function loadDemoData(){
+  document.getElementById('loading-msg').textContent='Cargando datos de demo…';
+
+  // Estadísticas (13 meses)
+  const estRows=[
+    {Mes:'Mar 25',Bruto:1142042367,Neto:1091040571,Unidades:53413,Tickets:31891,PrecioXTicket:34212,DescPct:4.5},
+    {Mes:'Abr 25',Bruto:1225454662,Neto:1167001067,Unidades:56733,Tickets:33325,PrecioXTicket:35019,DescPct:4.8},
+    {Mes:'May 25',Bruto:1226652425,Neto:1172934105,Unidades:55262,Tickets:33163,PrecioXTicket:35369,DescPct:4.4},
+    {Mes:'Jun 25',Bruto:1258231422,Neto:1203256334,Unidades:57272,Tickets:33975,PrecioXTicket:35416,DescPct:4.4},
+    {Mes:'Jul 25',Bruto:1367906520,Neto:1308147927,Unidades:60274,Tickets:35751,PrecioXTicket:36591,DescPct:4.4},
+    {Mes:'Ago 25',Bruto:1343106977,Neto:1282821038,Unidades:57658,Tickets:34153,PrecioXTicket:37561,DescPct:4.5},
+    {Mes:'Sep 25',Bruto:1348614764,Neto:1286028531,Unidades:57397,Tickets:34115,PrecioXTicket:37697,DescPct:4.6},
+    {Mes:'Oct 25',Bruto:1436788486,Neto:1371896520,Unidades:59291,Tickets:35171,PrecioXTicket:39007,DescPct:4.5},
+    {Mes:'Nov 25',Bruto:1391458432,Neto:1324705280,Unidades:56349,Tickets:32835,PrecioXTicket:40344,DescPct:4.8},
+    {Mes:'Dic 25',Bruto:1677564025,Neto:1585938681,Unidades:61346,Tickets:36636,PrecioXTicket:43289,DescPct:5.5},
+    {Mes:'Ene 26',Bruto:1639931155,Neto:1555025523,Unidades:57453,Tickets:34173,PrecioXTicket:45505,DescPct:5.2},
+    {Mes:'Feb 26',Bruto:1496897456,Neto:1413059986,Unidades:49425,Tickets:29778,PrecioXTicket:47453,DescPct:5.6},
+    {Mes:'Mar 26',Bruto:1359271690,Neto:1286194210,Unidades:43687,Tickets:26457,PrecioXTicket:48615,DescPct:5.4},
+  ];
+
+  // Ventas bonos (12 meses)
+  const vtRows=[
+    {Mes:'Abr 25',Venta:38559702,Costo:17065236,Unidades:1112,ProductosUnicos:1949,Fabricantes:176},
+    {Mes:'May 25',Venta:42035014,Costo:18522597,Unidades:1094},{Mes:'Jun 25',Venta:33209462,Costo:13751733,Unidades:874},
+    {Mes:'Jul 25',Venta:37137161,Costo:14022031,Unidades:999},{Mes:'Ago 25',Venta:28436733,Costo:11039479,Unidades:851},
+    {Mes:'Sep 25',Venta:28488984,Costo:10345562,Unidades:800},{Mes:'Oct 25',Venta:26119129,Costo:10036603,Unidades:763},
+    {Mes:'Nov 25',Venta:27232578,Costo:10154116,Unidades:770},{Mes:'Dic 25',Venta:25910673,Costo:9090670,Unidades:729},
+    {Mes:'Ene 26',Venta:26402736,Costo:9273862,Unidades:674},{Mes:'Feb 26',Venta:23540355,Costo:8385912,Unidades:605},
+    {Mes:'Mar 26',Venta:20906167,Costo:6769442,Unidades:522,
+      Producto:'MIDAX 10MG X28',ValorVenta:13075906,Fabricante:'CASASCO',FabVenta:53336351,
+      Usuario:'MARIKENA RIOS',UsuarioMovs:2201,UsuarioVenta:82382794,UsuarioMg:63.1,
+      ProductoMg:'BUPRIVA 20MG X1',MargenPct:100}
+  ];
+
+  // NC (12 meses)
+  const ncRows=[
+    {Mes:'Abr 25',Valor:25113966,Movimientos:805,Unidades:925,ProductosUnicos:3216,Fabricantes:189,Op1Pct:'52%',Op1Nom:'M.Trinelli',Op2Pct:'40%',Op2Nom:'S.Insfran'},
+    {Mes:'May 25',Valor:43318264,Movimientos:875,Unidades:944},{Mes:'Jun 25',Valor:29164886,Movimientos:844,Unidades:965},
+    {Mes:'Jul 25',Valor:29016937,Movimientos:853,Unidades:1054},{Mes:'Ago 25',Valor:25830835,Movimientos:799,Unidades:892},
+    {Mes:'Sep 25',Valor:27201946,Movimientos:777,Unidades:852},{Mes:'Oct 25',Valor:28169082,Movimientos:742,Unidades:872},
+    {Mes:'Nov 25',Valor:24108866,Movimientos:646,Unidades:804},{Mes:'Dic 25',Valor:21341242,Movimientos:588,Unidades:649},
+    {Mes:'Ene 26',Valor:30874369,Movimientos:636,Unidades:683},{Mes:'Feb 26',Valor:23759180,Movimientos:572,Unidades:680},
+    {Mes:'Mar 26',Valor:24404741,Movimientos:482,Unidades:573,
+      Producto:'OZEMPIC 1MG LAP',ValorProd:6769423,
+      Usuario:'MARCELA TRINELLI',UsuarioMovs:4529,UsuarioValor:173151742,
+      ProdFrec:'ACEMUK 600MG X10',FrecMovs:62}
+  ];
+
+  // Devoluciones (12 meses)
+  const dvRows=[
+    {Mes:'Abr 25',Valor:32460447,Movimientos:76,Unidades:3490,ProductosUnicos:821,Fabricantes:112,DevCliente:909,DevClientePct:'98%',DevProveedor:15,DevProveedorPct:'2%',OpPrincipalPct:'75%',OpPrincipalNom:'M.Trinelli'},
+    {Mes:'May 25',Valor:1796441,Movimientos:89,Unidades:398},{Mes:'Jun 25',Valor:3461040,Movimientos:99,Unidades:282},
+    {Mes:'Jul 25',Valor:2456017,Movimientos:85,Unidades:729},{Mes:'Ago 25',Valor:3949329,Movimientos:89,Unidades:225},
+    {Mes:'Sep 25',Valor:4980464,Movimientos:92,Unidades:698},{Mes:'Oct 25',Valor:2144767,Movimientos:58,Unidades:277},
+    {Mes:'Nov 25',Valor:1050305,Movimientos:90,Unidades:386},{Mes:'Dic 25',Valor:1638479,Movimientos:49,Unidades:300},
+    {Mes:'Ene 26',Valor:3128638,Movimientos:48,Unidades:147},{Mes:'Feb 26',Valor:2904641,Movimientos:77,Unidades:289},
+    {Mes:'Mar 26',Valor:2266814,Movimientos:74,Unidades:333,
+      Producto:'FENISONA 50MCG',ValorProd:17683689,ProdUni:'DEPOCORT 0.6MG',UniProd:3166,
+      Usuario:'MARCELA TRINELLI',UsuarioMovs:768,UsuarioUds:6162,UsuarioValor:46332923}
+  ];
+
+  // Ajustes (12 meses)
+  const ajRows=[
+    {Mes:'Abr 25',Valor:14077716,Movimientos:150,AjMas:376,AjMenos:309,CantMas:376,CantMenos:309,ProductosUnicos:1195,StockBajo:722,SinReposicion:472,Fabricantes:171},
+    {Mes:'May 25',Valor:13080634,Movimientos:135,AjMas:678,AjMenos:428,CantMas:678,CantMenos:428},
+    {Mes:'Jun 25',Valor:6112874,Movimientos:81,AjMas:285,AjMenos:83,CantMas:285,CantMenos:83},
+    {Mes:'Jul 25',Valor:5310067,Movimientos:75,AjMas:167,AjMenos:317,CantMas:167,CantMenos:317},
+    {Mes:'Ago 25',Valor:15564389,Movimientos:312,AjMas:481,AjMenos:334,CantMas:481,CantMenos:334},
+    {Mes:'Sep 25',Valor:9128322,Movimientos:209,AjMas:619,AjMenos:1788,CantMas:619,CantMenos:1788},
+    {Mes:'Oct 25',Valor:7913594,Movimientos:131,AjMas:314,AjMenos:186,CantMas:314,CantMenos:186},
+    {Mes:'Nov 25',Valor:8194363,Movimientos:68,AjMas:321,AjMenos:107,CantMas:321,CantMenos:107},
+    {Mes:'Dic 25',Valor:12250818,Movimientos:70,AjMas:306,AjMenos:122,CantMas:306,CantMenos:122},
+    {Mes:'Ene 26',Valor:7777385,Movimientos:101,AjMas:123,AjMenos:26,CantMas:123,CantMenos:26},
+    {Mes:'Feb 26',Valor:8942261,Movimientos:109,AjMas:421,AjMenos:505,CantMas:421,CantMenos:505},
+    {Mes:'Mar 26',Valor:13628227,Movimientos:98,AjMas:201,AjMenos:201,CantMas:201,CantMenos:201,
+      Producto:'INFLUVAC J/PRE',ValorProd:6807841,ProdUni:'AZUL JERINGAS 5ML',UniProd:709,
+      StockProd:'TEGADERM APOS 4.4',StockCant:0,StockPrecio:256000}
+  ];
+
+  // Consumo interno (12 meses)
+  const ciRows=[
+    {Mes:'Abr 25',Valor:43714,Costo:18880,Movimientos:7,Unidades:7},
+    {Mes:'May 25',Valor:179742,Costo:92015,Movimientos:8,Unidades:9},
+    {Mes:'Jun 25',Valor:64308,Costo:26346,Movimientos:9,Unidades:10},
+    {Mes:'Jul 25',Valor:36547,Costo:23511,Movimientos:7,Unidades:8},
+    {Mes:'Ago 25',Valor:45963,Costo:21255,Movimientos:7,Unidades:7},
+    {Mes:'Sep 25',Valor:41585,Costo:15717,Movimientos:8,Unidades:8},
+    {Mes:'Oct 25',Valor:329392,Costo:42887,Movimientos:20,Unidades:331},
+    {Mes:'Nov 25',Valor:72752,Costo:28473,Movimientos:6,Unidades:6},
+    {Mes:'Dic 25',Valor:387429,Costo:34123,Movimientos:22,Unidades:623},
+    {Mes:'Ene 26',Valor:8822,Costo:4627,Movimientos:2,Unidades:2},
+    {Mes:'Feb 26',Valor:556654,Costo:17241,Movimientos:9,Unidades:515},
+    {Mes:'Mar 26',Valor:1413398,Costo:738666,Movimientos:6,Unidades:228,
+      Producto:'VIMAX 50 MAST X2',ValorProd:1121800,ProdUni:'AZUL AGUJA 30G',UniProd:400,
+      Fabricante:'ROEMMERS',FabValor:1332335,
+      Usuario:'ARIEL GONZALEZ',UsuarioMovs:90,UsuarioUds:325,UsuarioValor:2281598}
+  ];
+
+  // Compras (15 meses ene25-mar26)
+  const cpRows=[
+    {Mes:'Ene 25',CostoMes:562577148,UdsMes:41200,MovsMes:6006,MargenPct:0,ProductosUnicos:11096,Fabricantes:269,
+      Fabricante:'CASASCO',FabCosto:776159200,Producto:'OZEMPIC 1MG LAP',ProdCosto:275172700,
+      Usuario:'NATALIA MENIÑO',UsuarioMovs:65015,UsuarioUds:557540,UsuarioCosto:7604796000},
+    {Mes:'Feb 25',CostoMes:322536883,UdsMes:24165,MovsMes:4863,MargenPct:0},
+    {Mes:'Mar 25',CostoMes:704532864,UdsMes:47117,MovsMes:6755,MargenPct:0},
+    {Mes:'Abr 25',CostoMes:665077627,UdsMes:47605,MovsMes:7694,MargenPct:43.0},
+    {Mes:'May 25',CostoMes:753819767,UdsMes:56719,MovsMes:11134,MargenPct:35.7},
+    {Mes:'Jun 25',CostoMes:808142022,UdsMes:61239,MovsMes:6688,MargenPct:32.8},
+    {Mes:'Jul 25',CostoMes:947779989,UdsMes:63448,MovsMes:7029,MargenPct:27.5},
+    {Mes:'Ago 25',CostoMes:802887024,UdsMes:59417,MovsMes:6279,MargenPct:37.4},
+    {Mes:'Sep 25',CostoMes:836237922,UdsMes:60724,MovsMes:7022,MargenPct:35.0},
+    {Mes:'Oct 25',CostoMes:770233296,UdsMes:57187,MovsMes:6716,MargenPct:43.9},
+    {Mes:'Nov 25',CostoMes:699631187,UdsMes:57095,MovsMes:5980,MargenPct:47.2},
+    {Mes:'Dic 25',CostoMes:929368648,UdsMes:68970,MovsMes:7091,MargenPct:41.4},
+    {Mes:'Ene 26',CostoMes:668133322,UdsMes:46983,MovsMes:5849,MargenPct:57.0},
+    {Mes:'Feb 26',CostoMes:637315213,UdsMes:48689,MovsMes:5567,MargenPct:54.9},
+    {Mes:'Mar 26',CostoMes:504591822,UdsMes:39396,MovsMes:4553,MargenPct:60.8},
+  ];
+
+  renderAll({est:estRows,vt:vtRows,nc:ncRows,dv:dvRows,aj:ajRows,ci:ciRows,cp:cpRows});
+}
+
+// ─ TABS ────────────────────────────────────────────────────────
+function sv(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('v-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ─ INIT ────────────────────────────────────────────────────────
+loadAll();
+</script>
+</body>
+</html>
